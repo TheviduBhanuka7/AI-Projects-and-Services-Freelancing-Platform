@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "_project_activity.html" import projects %}
+{% block title %}Customer profile{% endblock %}
+{% block content %}
+<header class="page-heading">
+    <h1>Customer profile</h1>
+</header>
+<section class="panel profile-panel" aria-labelledby="customer-name">
+    <span class="avatar avatar-large" aria-hidden="true">{{ current_user.name[0]|upper }}</span>
+    <div class="stack profile-details">
+        <div>
+            <p class="category">Client</p>
+            <h2 id="customer-name">{{ current_user.name }}</h2>
+            <p class="muted">{{ current_user.email }}</p>
+        </div>
+        <a class="button" href="{{ url_for('dashboard') }}">Go to dashboard</a>
+    </div>
+</section>
+<section class="stack account-activity" aria-labelledby="project-activity">
+    <h2 id="project-activity">My project activity</h2>
+    {{ projects(activity, current_user, csrf_token) }}
+</section>
+{% endblock %}

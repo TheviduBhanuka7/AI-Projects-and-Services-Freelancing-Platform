@@ -38,6 +38,8 @@ python3 -m venv .venv
 
 ### Windows PowerShell
 
+You can double-click **Run-on-Windows.cmd** from the project folder, or run the commands below in PowerShell.
+
 ```powershell
 py --version
 py -m venv .venv
@@ -55,12 +57,15 @@ The app generates a session secret automatically for local use. You can set `SEC
 
 Restarting Flask or triggering the debug reloader clears signup accounts, new gigs, requests, and projects. Each new process restores the sample listings and accounts.
 
+Browse Services includes 1,000 original demo listings, with different industries, project scopes, package prices, and delivery times. All matching offers appear on a single scrollable page, with thumbnail images loaded as needed. Demo listings use the sample freelancer accounts so you can try sending a brief from any of them. They are separate from the freelancer's published-service count.
+
 ## Try the hiring flow
 
 1. Open **Browse Services**, select a package, and continue to login. Create a client account using a local demo email and password.
 2. Send a brief for the selected package.
 3. Open a separate browser profile or private window and log in as the freelancer who owns the gig.
 4. Accept or decline the request, optionally adding a reply. Return to the client dashboard to see the response and the project if accepted.
+5. From the client profile or dashboard, mark an ongoing project completed. Both participants can check pending requests, ongoing projects, and completed projects on their own profiles. Freelancers can also see their statistics on the dashboard.
 
 | Sample freelancer | Email |
 | --- | --- |

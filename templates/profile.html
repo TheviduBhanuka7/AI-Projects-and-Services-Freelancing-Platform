@@ -1,14 +1,39 @@
 {% extends "base.html" %}
-{% block title %}{{ profile.name }} · AI Projects and Services{% endblock %}
+{% from "_project_activity.html" import projects, stats %}
+{% block title %}{{ profile.name }}{% endblock %}
 {% block content %}
-<header class="page-heading gig-heading">
-    <a class="back-link" href="{{ url_for('gigs') }}">← All gigs</a>
-    <h1>{{ profile.name }}</h1>
-    {% if profile.bio %}<p class="muted preserve-lines">{{ profile.bio }}</p>{% endif %}
-    {% if profile.skills %}<p><strong>Skills</strong><br><span class="muted preserve-lines">{{ profile.skills }}</span></p>{% endif %}
-</header>
-<section aria-labelledby="profile-gigs">
-    <h2 id="profile-gigs">Gigs</h2>
-    {% include "_gig_cards.html" %}
-</section>
+<div class="stack">
+    <a class="back-link" href="{{ url_for('gigs') }}">← All services</a>
+    <header class="panel profile-panel">
+        <span class="avatar avatar-large" aria-hidden="true">{{ profile.name[0]|upper }}</span>
+        <div class="profile-details stack">
+            <div>
+                <p class="category">Freelancer</p>
+                <h1>{{ profile.name }}</h1>
+                {% if profile.bio %}<p class="muted preserve-lines">{{ profile.bio }}</p>{% endif %}
+            </div>
+            {% if profile.skills %}
+                <div>
+                    <h2>Skills</h2>
+                    <ul class="skill-list">
+                        {% for skill in profile.skills.split(',') if skill|trim %}
+                            <li>{{ skill|trim }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+        </div>
+    </header>
+    {% if activity %}
+        {{ stats(activity, gigs) }}
+        <section class="stack" aria-labelledby="project-activity">
+            <h2 id="project-activity">My project activity</h2>
+            {{ projects(activity, current_user, csrf_token) }}
+        </section>
+    {% endif %}
+    <section aria-labelledby="profile-gigs">
+        <h2 id="profile-gigs">Published services</h2>
+        {% include "_gig_cards.html" %}
+    </section>
+</div>
 {% endblock %}

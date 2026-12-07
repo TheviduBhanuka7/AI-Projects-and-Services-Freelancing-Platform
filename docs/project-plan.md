@@ -2,9 +2,10 @@
 
 ## Phase 1 — MVP
 
-Build a simple gig marketplace using Flask, Jinja, HTML, CSS, and vanilla JavaScript. Use seeded demo gigs and hold changes in server memory. Restarting the app resets demo data. Keep the layout restrained with readable typography, neutral colors, and a muted accent.
+Build a simple gig marketplace using Flask, Jinja, HTML, CSS, and vanilla JavaScript. Use seeded demo gigs and hold changes in server memory. Restarting the app resets demo data. Use the Sea Glass layout with readable typography, white and neutral-gray surfaces, blue actions, and a light/dark display preference.
 
-- Visitors can open the homepage, browse gigs, and view public freelancer profiles.
+- Visitors can browse an image-led feed on the homepage, see all gigs on the browse page, and view public freelancer profiles.
+- Signed-in clients have a private account overview with a link to their dashboard.
 - **Become a Freelancer** leads to freelancer signup. A freelancer can complete a basic profile and publish a gig with one to three packages. Each package has a name, price, delivery time, and description.
 - Visitors can select a package and continue. Signed-out visitors land on login with a link to client signup. After logging in or signing up, they return to the selected package's request form.
 - Use regular email and password for accounts. Store password hashes and use the signed-in account role to enforce permissions.

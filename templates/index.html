@@ -1,23 +1,38 @@
 {% extends "base.html" %}
 {% block content %}
 <section class="hero">
-    <h1>Find a freelancer for<br class="desktop-break"> your next AI project.</h1>
-    <p>Explore AI services, choose a package, and share what you need with the freelancer before work begins.</p>
-    <div class="actions">
-        <a class="button" href="{{ url_for('gigs') }}">Browse services</a>
-        {% if not current_user %}
-            <a class="button button-secondary" href="{{ url_for('signup', role='freelancer') }}">Become a Freelancer</a>
-        {% endif %}
+    <div class="hero-copy">
+        <h1>Find the right people for your <span>next AI project.</span></h1>
+        <p>Explore independent AI specialists, compare service packages, and send your project brief.</p>
+        {% include "_service_search.html" %}
+        <div class="actions">
+            <a href="{{ url_for('gigs') }}">Browse all services <span class="arrow-up" aria-hidden="true"></span></a>
+            {% if not current_user %}
+                <a href="{{ url_for('signup', role='freelancer') }}">Become a Freelancer <span class="arrow-up" aria-hidden="true"></span></a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="hero-gallery" aria-hidden="true">
+        <img src="{{ url_for('static', filename='images/classifier.webp') }}" alt="" width="720" height="480">
+        <img src="{{ url_for('static', filename='images/vision.webp') }}" alt="" width="720" height="480">
+        <img src="{{ url_for('static', filename='images/analytics.webp') }}" alt="" width="720" height="480">
     </div>
 </section>
-<section class="grid home-paths" aria-label="Who the marketplace is for">
-    <div class="panel">
-        <h2>Find the right service</h2>
-        <p class="muted">Compare packages by what’s included, price, and delivery time. Send a short brief when you’re ready.</p>
+{% set categories = gigs|map(attribute='category')|unique|list %}
+{% if categories %}
+<section class="category-section" aria-labelledby="home-categories">
+    <h2 id="home-categories">Explore by category</h2>
+    <div class="category-grid">
+        {% for name in categories %}
+            <a class="category-tile" data-category="{{ name }}" href="{{ url_for('gigs', category=name) }}">
+                <span>{{ name }}</span><span class="arrow-up" aria-hidden="true"></span>
+            </a>
+        {% endfor %}
     </div>
-    <div class="panel">
-        <h2>Offer your AI expertise</h2>
-        <p class="muted">Create a freelancer profile, publish service packages, and decide which requests you can take on.</p>
-    </div>
+</section>
+{% endif %}
+<section class="home-feed" aria-labelledby="home-services">
+    <h2 id="home-services">Discover AI services</h2>
+    {% include "_gig_cards.html" %}
 </section>
 {% endblock %}

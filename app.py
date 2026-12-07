@@ -9,6 +9,7 @@ from flask import (
 )
 from werkzeug.security import check_password_hash, generate_password_hash
 
+from demo_catalog import DemoCatalog
 from marketplace import Marketplace
 
 
@@ -21,6 +22,7 @@ def create_app():
     )
     store = Marketplace()
     store.seed()
+    demo_catalog = DemoCatalog(store.gigs.values())
 
     def csrf_token():
         if "csrf_token" not in session:
@@ -62,10 +64,25 @@ def create_app():
                     if freelancer_id is None or gig["freelancer_id"] == freelancer_id]
 
     def get_gig(gig_id):
-        gig = store.gigs.get(gig_id)
+        gig = store.gigs.get(gig_id) or demo_catalog.get(gig_id)
         if gig is None:
             abort(404)
         return gig_view(gig)
+
+    def account_activity(account):
+        owner_key = "freelancer_id" if account["role"] == "freelancer" else "client_id"
+        owner_id = account["id"]
+        with store.lock:
+            requests = [item.copy() for item in reversed(store.requests.values())
+                        if item[owner_key] == owner_id]
+            projects = [item.copy() for item in reversed(store.projects.values())
+                        if item[owner_key] == owner_id]
+        return dict(
+            requests=requests,
+            pending=[item for item in requests if item["status"] == "pending"],
+            ongoing=[item for item in projects if item["status"] == "active"],
+            completed=[item for item in projects if item["status"] == "completed"],
+        )
 
     def form_value(name):
         return request.form.get(name, "").strip()
@@ -88,11 +105,31 @@ def create_app():
 
     @app.get("/")
     def home():
-        return render_template("index.html")
+        return render_template("index.html", gigs=listed_gigs()[:3])
 
     @app.get("/gigs")
     def gigs():
-        return render_template("gigs.html", gigs=listed_gigs())
+        listings = listed_gigs()
+        categories = sorted({gig["category"] for gig in listings}, key=str.casefold)
+        query = request.args.get("q", "").strip()[:120]
+        category = request.args.get("category", "")
+        if category not in categories:
+            category = ""
+
+        terms = query.casefold().split()
+
+        def matches(gig):
+            if category and gig["category"] != category:
+                return False
+            searchable = " ".join(gig[field] for field in (
+                "title", "description", "category", "freelancer_name",
+            )).casefold()
+            return all(term in searchable for term in terms)
+
+        listings.extend(map(gig_view, demo_catalog.listings))
+        result = [gig for gig in listings if matches(gig)]
+        return render_template("gigs.html", gigs=result, categories=categories,
+                               query=query, category=category)
 
     @app.get("/gigs/<int:gig_id>")
     def gig_detail(gig_id):
@@ -104,7 +141,8 @@ def create_app():
         if profile is None:
             abort(404)
         owned = listed_gigs(profile_id)
-        return render_template("profile.html", profile=profile, gigs=owned)
+        activity = account_activity(g.user) if g.user and g.user["id"] == profile_id else None
+        return render_template("profile.html", profile=profile, gigs=owned, activity=activity)
 
     @app.route("/signup/<role>", methods=["GET", "POST"])
     def signup(role):
@@ -152,6 +190,11 @@ def create_app():
     def logout():
         session.clear()
         return redirect(url_for("home"))
+
+    @app.get("/account")
+    @role_required("client")
+    def customer_profile():
+        return render_template("customer_profile.html", activity=account_activity(g.user))
 
     @app.route("/profile/edit", methods=["GET", "POST"])
     @role_required("freelancer")
@@ -213,13 +256,22 @@ def create_app():
         if not g.user:
             return redirect(url_for("login"))
         user_id = g.user["id"]
-        owner_key = "freelancer_id" if g.user["role"] == "freelancer" else "client_id"
-        with store.lock:
-            owned = listed_gigs(user_id)
-            requests = [item.copy() for item in reversed(store.requests.values()) if item[owner_key] == user_id]
-            projects = [item.copy() for item in reversed(store.projects.values()) if item[owner_key] == user_id]
-        return render_template("dashboard.html", owned_gigs=owned, requests=requests, projects=projects,
+        activity = account_activity(g.user)
+        return render_template("dashboard.html", owned_gigs=listed_gigs(user_id), activity=activity,
+                               requests=activity["requests"],
                                profile=store.profiles.get(user_id))
+
+    @app.post("/projects/<int:project_id>/complete")
+    @role_required("client")
+    def complete_project(project_id):
+        with store.lock:
+            project = store.projects.get(project_id)
+            if project is None or project["client_id"] != g.user["id"]:
+                abort(404)
+            if project["status"] == "active":
+                project["status"] = "completed"
+                flash("Project marked completed.", "success")
+        return redirect(url_for("dashboard"))
 
     @app.post("/requests/<int:request_id>/respond")
     @role_required("freelancer")
