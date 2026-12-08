@@ -1,31 +1,13 @@
-{% set category_images = {
-    "Natural Language Processing": "classifier.webp",
-    "Computer Vision": "vision.webp",
-    "Data Analytics": "analytics.webp"
-} %}
 {% if gigs %}
-    <div class="{{ 'service-feed' if request.endpoint == 'home' else 'service-grid' }}{% if request.endpoint == 'gigs' %} catalog-grid{% endif %}">
+    <div class="grid gig-grid">
         {% for gig in gigs %}
-            {% set title_url = url_for('gig_detail', gig_id=gig.id) %}
-            <article class="panel gig-card" data-category="{{ gig.category }}">
-                {% if gig.category in category_images %}
-                    <img class="service-image" src="{{ url_for('static', filename='images/' ~ category_images[gig.category]) }}"
-                         alt="" width="720" height="480"{% if not loop.first %} loading="lazy"{% endif %}>
-                {% else %}
-                    <div class="service-image service-placeholder" aria-hidden="true">{{ gig.category[0]|upper }}</div>
-                {% endif %}
-                <div class="service-copy stack">
-                    <p class="category">{{ gig.category }}</p>
-                    <h2><a href="{{ title_url }}">{{ gig.title }}</a></h2>
-                    <p class="muted">{{ gig.description|truncate(160) }}{% if gig.demo_number %}<br><small>Demo #{{ gig.demo_number }}</small>{% endif %}</p>
-                    <div class="gig-card-meta">
-                        <a class="identity" href="{{ url_for('public_profile', profile_id=gig.freelancer_id) }}">
-                            <span class="avatar" aria-hidden="true">{{ gig.freelancer_name[0]|upper }}</span>
-                            {{ gig.freelancer_name }}
-                        </a>
-                        <span>From <strong>${{ "%.2f"|format(gig.packages|map(attribute="price")|min) }}</strong></span>
-                    </div>
-                    <a class="button" href="{{ title_url }}" aria-label="View service: {{ gig.title }}">View service</a>
+            <article class="panel gig-card stack">
+                <p class="category">{{ gig.category }}</p>
+                <h2><a href="{{ url_for('gig_detail', gig_id=gig.id) }}">{{ gig.title }}</a></h2>
+                <p class="muted">{{ gig.description|truncate(150) }}</p>
+                <div class="gig-card-meta">
+                    <a href="{{ url_for('public_profile', profile_id=gig.freelancer_id) }}">{{ gig.freelancer_name }}</a>
+                    <span>From <strong>${{ "%.2f"|format(gig.packages|map(attribute="price")|min) }}</strong></span>
                 </div>
             </article>
         {% endfor %}

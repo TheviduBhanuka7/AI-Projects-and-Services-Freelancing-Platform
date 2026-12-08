@@ -1,30 +1,9 @@
 {% extends "base.html" %}
-{% block title %}Browse services{% endblock %}
+{% block title %}Browse gigs · AI Projects and Services{% endblock %}
 {% block content %}
-<header class="page-heading browse-heading">
-    <h1>Browse services</h1>
-    <p class="muted">Find the right skills and compare packages from AI freelancers.</p>
-    <p class="muted">Demo listings are labeled separately from published services.</p>
-    {% include "_service_search.html" %}
+<header class="page-heading">
+    <h1>Browse gigs</h1>
+    <p class="muted">Explore services offered by AI freelancers.</p>
 </header>
-{% if categories %}
-<nav class="category-filters" aria-label="Filter services by category">
-    <a href="{{ url_for('gigs', q=query or none) }}"{% if not category %} aria-current="true"{% endif %}>All services</a>
-    {% for name in categories %}
-        <a href="{{ url_for('gigs', category=name, q=query or none) }}"{% if category == name %} aria-current="true"{% endif %}>{{ name }}</a>
-    {% endfor %}
-</nav>
-{% endif %}
-{% if gigs %}
-    <p class="results-summary">{{ "{:,}".format(gigs|length) }} {{ 'service' if gigs|length == 1 else 'services' }}{% if query %} matching “{{ query }}”{% endif %}</p>
-    {% include "_gig_cards.html" %}
-{% elif query or category %}
-    <section class="panel empty-results">
-        <h2>No matching services</h2>
-        <p class="muted">Try another search or browse all categories.</p>
-        <a class="button button-secondary" href="{{ url_for('gigs') }}">Clear filters</a>
-    </section>
-{% else %}
-    {% include "_gig_cards.html" %}
-{% endif %}
+{% include "_gig_cards.html" %}
 {% endblock %}
